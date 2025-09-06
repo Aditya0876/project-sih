@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiMitra - AI-Powered Crop Yield Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e8f5e8 0%, #f0fdf4 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #16a34a;
+            text-decoration: none;
+        }
+
+        .logo::before {
+            content: "🌾";
+            margin-right: 8px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #374151;
+            border: 2px solid #e5e7eb;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: white;
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 100px;
+            padding: 4rem 0;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .hero-text {
+            animation: fadeInLeft 1s ease;
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            color: #111827;
+        }
+
+        .hero h1 .highlight {
+            color: #16a34a;
+            position: relative;
+        }
+
+        .hero h1 .highlight::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            animation: expandWidth 1.5s ease 0.5s both;
+        }
+
+        @keyframes expandWidth {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .features {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+
+        .features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: #374151;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .features li:nth-child(1) { animation-delay: 0.2s; }
+        .features li:nth-child(2) { animation-delay: 0.4s; }
+        .features li:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .features li::before {
+            content: "✓";
+            background: #16a34a;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-weight: bold;
+        }
+
+        .hero-image {
+            position: relative;
+            animation: fadeInRight 1s ease;
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hero-image img {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .hero-image:hover img {
+            transform: scale(1.02);
+        }
+
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            right: -20px;
+            bottom: -20px;
+            background: linear-gradient(45deg, #16a34a, #22c55e, #84cc16, #eab308);
+            border-radius: 30px;
+            z-index: -1;
+            animation: gradientShift 4s ease-in-out infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 0;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-image {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+            position: relative;
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .modal-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" patternUnits="userSpaceOnUse" width="100" height="100"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="80" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .modal-farmers {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            color: white;
+        }
+
+        .modal-farmers h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-farmers p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-form {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .back-btn {
+            align-self: flex-start;
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: #f3f4f6;
+            color: #16a34a;
+        }
+
+        .back-btn::before {
+            content: "←";
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-header h2 {
+            font-size: 1.8rem;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 1rem 0;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .form-footer {
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .form-footer a {
+            color: #16a34a;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .form-footer a:hover {
+            color: #22c55e;
+        }
+
+        .divider {
+            margin: 1.5rem 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: #6b7280;
+        }
+
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            color: #374151;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .google-btn:hover {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .google-btn::before {
+            content: "G";
+            background: #4285f4;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .security-info {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .security-info p {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .security-info p::before {
+            content: "🔒";
+            margin-right: 0.5rem;
+        }
+
+        /* Close button */
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0, 0, 0, 0.1);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: rgba(0, 0, 0, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* Error states */
+        .error {
+            border-color: #ef4444 !important;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .modal-content {
+                grid-template-columns: 1fr;
+                margin: 1rem;
+                width: calc(100% - 2rem);
+            }
+
+            .modal-image {
+                min-height: 200px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-buttons {
+                gap: 0.5rem;
+            }
+
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="#" class="logo">KrishiMitra</a>
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" onclick="openModal('loginModal')">Login</button>
+                    <button class="btn btn-primary" onclick="openModal('signupModal')">Sign Up</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <section class="hero">
+                <div class="hero-text">
+                    <h1>AI-Powered Crop Yield <span class="highlight">Prediction</span></h1>
+                    <p>Revolutionize your farming with intelligent predictions, personalized recommendations, and data-driven insights for maximum crop yield and sustainable agriculture.</p>
+                    <ul class="features">
+                        <li>Increase crop yields by up to 30%</li>
+                        <li>Weather-based irrigation optimization</li>
+                        <li>Real-time pest control recommendations</li>
+                    </ul>
+                    <button class="btn btn-primary" onclick="openModal('signupModal')" style="font-size: 1.1rem; padding: 1rem 2rem;">Get Started Today</button>
+                </div>
+                <div class="hero-image">
+                    <img src="istockphoto-965148388-612x612.jpg">
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+            <div class="modal-image">
+                <div class="modal-farmers">
+                    <h3>Welcome Back to KrishiMitra</h3>
+                    <p>Continue your journey towards smarter, more productive farming</p>
+                </div>
+            </div>
+            <div class="modal-form">
+                <button class="back-btn" onclick="closeModal('loginModal')">Back to Home</button>
+                <div class="form-header">
+                    <h2>Sign in to your account</h2>
+                    <p>Enter your credentials to access your farming dashboard</p>
+                </div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email address</label>
+                        <input type="email" id="loginEmail" placeholder="farmer@example.com" required>
+                        <div class="error-message" id="loginEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <div class="error-message" id="loginPasswordError"></div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">Remember me</label>
+                        <a href="#" style="margin-left: auto; color: #16a34a; text-decoration: none;">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Sign in</button>
+                </form>
+                <div class="divider">
+                    <span>Or continue with</span>
+                </div>
+                <button class="google-btn">Continue with Google</button>
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="#" onclick="closeModal('loginModal'); openModal('signupModal');">Create one here</a></p>
+                </div>
+                <div class="security-info">
+                    <p>Your data is protected with enterprise-grade security</p>
+                    <p>🌾 Trusted by 10,000+ farmers worldwide</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('signupModal')">&times;</button>
+            <div class="modal-image">
+                <div class="modal-farmers">
+                    <h3>Create your account</h3>
+                    <p>Get started with AI-powered farming insights</p>
+                </div>
+            </div>
+            <div class="modal-form">
+                <button class="back-btn" onclick="closeModal('signupModal')">Back to Home</button>
+                <div class="form-header">
+                    <h2>Create your account</h2>
+                    <p>Get started with AI-powered farming insights</p>
+                </div>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" placeholder="Enter your full name" required>
+                        <div class="error-message" id="fullNameError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" placeholder="farmer@example.com" required>
+                        <div class="error-message" id="signupEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phoneNumber">Phone Number</label>
+                        <input type="tel" id="phoneNumber" placeholder="+91 98765 43210" required>
+                        <div class="error-message" id="phoneNumberError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Farm Information</label>
+                        <div class="form-row">
+                            <div>
+                                <select id="farmSize" required>
+                                    <option value="">Select size</option>
+                                    <option value="small">Small (< 2 acres)</option>
+                                    <option value="medium">Medium (2-10 acres)</option>
+                                    <option value="large">Large (> 10 acres)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <select id="primaryCrop" required>
+                                    <option value="">Select crop</option>
+                                    <option value="wheat">Wheat</option>
+                                    <option value="rice">Rice</option>
+                                    <option value="corn">Corn</option>
+                                    <option value="cotton">Cotton</option>
+                                    <option value="sugarcane">Sugarcane</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location (State/Region)</label>
+                        <input type="text" id="location" placeholder="e.g., Punjab, Maharashtra, Karnataka" required>
+                        <div class="error-message" id="locationError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" placeholder="Create a strong password" required>
+                        <div class="error-message" id="signupPasswordError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+                        <div class="error-message" id="confirmPasswordError"></div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <label for="agreeTerms">I agree to the <a href="#" style="color: #16a34a;">Terms of Service</a> and <a href="#" style="color: #16a34a;">Privacy Policy</a></label>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Create Account</button>
+                </form>
+                <div class="divider">
+                    <span>Or continue with</span>
+                </div>
+                <button class="google-btn">Continue with Google</button>
+                <div class="form-footer">
+                    <p>Already have an account? <a href="#" onclick="closeModal('signupModal'); openModal('loginModal');">Sign in here</a></p>
+                </div>
+                <div class="security-info">
+                    <p>Your data is protected with enterprise-grade security</p>
+                    <p>🌾 Trusted by 10,000+ farmers worldwide</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-content" style="grid-template-columns: 1fr; max-width: 500px; text-align: center;">
+            <div style="padding: 3rem;">
+                <div style="width: 80px; height: 80px; background: linear-gradient(135deg, #16a34a, #22c55e); border-radius: 50%; margin: 0 auto 2rem; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                    ✓
+                </div>
+                <h2 style="color: #111827; margin-bottom: 1rem;">Welcome to KrishiMitra!</h2>
+                <p style="color: #6b7280; margin-bottom: 2rem;">Your account has been created successfully. You can now access your farming dashboard and start using AI-powered insights.</p>
+                <button class="btn btn-primary" onclick="closeModal('successModal')" style="width: 100%;">Get Started</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // Form Validation Functions
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePhone(phone) {
+            const re = /^[\+]?[1-9][\d]{0,15}$/;
+            return re.test(phone.replace(/\s/g, ''));
+        }
+
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function showError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            field.classList.add('error');
+            if (errorDiv) {
+                errorDiv.textContent = message;
+            }
+        }
+
+        function clearError(fieldId) {
+            const field = document.getElementById(fieldId);
+            const errorDiv = document.getElementById(fieldId + 'Error');
+            field.classList.remove('error');
+            if (errorDiv) {
+                errorDiv.textContent = '';
+            }
+        }
+
+        // Real-time validation
+        function setupRealTimeValidation() {
+            // Login form validation
+            const loginEmail = document.getElementById('loginEmail');
+            const loginPassword = document.getElementById('loginPassword');
+
+            loginEmail.addEventListener('input', function() {
+                if (this.value && !validateEmail(this.value)) {
+                    showError('loginEmail', 'Please enter a valid email address');
+                } else {
+                    clearError('loginEmail');
+                }
+            });
+
+            loginPassword.addEventListener('input', function() {
+                if (this.value && this.value.length < 6) {
+                    showError('loginPassword', 'Password is too short');
+                } else {
+                    clearError('loginPassword');
+                }
+            });
+
+            // Signup form validation
+            const signupEmail = document.getElementById('signupEmail');
+            const phoneNumber = document.getElementById('phoneNumber');
+            const signupPassword = document.getElementById('signupPassword');
+            const confirmPassword = document.getElementById('confirmPassword');
+            const fullName = document.getElementById('fullName');
+
+            fullName.addEventListener('input', function() {
+                if (this.value && this.value.length < 2) {
+                    showError('fullName', 'Name must be at least 2 characters');
+                } else {
+                    clearError('fullName');
+                }
+            });
+
+            signupEmail.addEventListener('input', function() {
+                if (this.value && !validateEmail(this.value)) {
+                    showError('signupEmail', 'Please enter a valid email address');
+                } else {
+                    clearError('signupEmail');
+                }
+            });
+
+            phoneNumber.addEventListener('input', function() {
+                if (this.value && !validatePhone(this.value)) {
+                    showError('phoneNumber', 'Please enter a valid phone number');
+                } else {
+                    clearError('phoneNumber');
+                }
+            });
+
+            signupPassword.addEventListener('input', function() {
+                if (this.value && !validatePassword(this.value)) {
+                    showError('signupPassword', 'Password must be at least 8 characters');
+                } else {
+                    clearError('signupPassword');
+                }
+                // Also validate confirm password if it has a value
+                if (confirmPassword.value) {
+                    if (this.value !== confirmPassword.value) {
+                        showError('confirmPassword', 'Passwords do not match');
+                    } else {
+                        clearError('confirmPassword');
+                    }
+                }
+            });
+
+            confirmPassword.addEventListener('input', function() {
+                if (this.value && this.value !== signupPassword.value) {
+                    showError('confirmPassword', 'Passwords do not match');
+                } else {
+                    clearError('confirmPassword');
+                }
+            });
+        }
+
+        // Form submission handlers
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            let isValid = true;
+
+            // Clear previous errors
+            clearError('loginEmail');
+            clearError('loginPassword');
+
+            // Validate email
+            if (!email) {
+                showError('loginEmail', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('loginEmail', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            // Validate password
+            if (!password) {
+                showError('loginPassword', 'Password is required');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('loginPassword', 'Password is too short');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Simulate login process
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Signing in...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    closeModal('loginModal');
+                    // You would typically redirect to dashboard here
+                    alert('Login successful! Welcome back to KrishiMitra!');
+                }, 2000);
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('signupEmail').value;
+            const phone = document.getElementById('phoneNumber').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            const farmSize = document.getElementById('farmSize').value;
+            const primaryCrop = document.getElementById('primaryCrop').value;
+            const location = document.getElementById('location').value;
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+            
+            let isValid = true;
+
+            // Clear previous errors
+            ['fullName', 'signupEmail', 'phoneNumber', 'signupPassword', 'confirmPassword', 'location'].forEach(clearError);
+
+            // Validate all fields
+            if (!fullName || fullName.length < 2) {
+                showError('fullName', 'Please enter your full name');
+                isValid = false;
+            }
+
+            if (!email) {
+                showError('signupEmail', 'Email is required');
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError('signupEmail', 'Please enter a valid email address');
+                isValid = false;
+            }
+
+            if (!phone) {
+                showError('phoneNumber', 'Phone number is required');
+                isValid = false;
+            } else if (!validatePhone(phone)) {
+                showError('phoneNumber', 'Please enter a valid phone number');
+                isValid = false;
+            }
+
+            if (!password) {
+                showError('signupPassword', 'Password is required');
+                isValid = false;
+            } else if (!validatePassword(password)) {
+                showError('signupPassword', 'Password must be at least 8 characters');
+                isValid = false;
+            }
+
+            if (!confirmPass) {
+                showError('confirmPassword', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== confirmPass) {
+                showError('confirmPassword', 'Passwords do not match');
+                isValid = false;
+            }
+
+            if (!location) {
+                showError('location', 'Location is required');
+                isValid = false;
+            }
+
+            if (!farmSize) {
+                alert('Please select your farm size');
+                isValid = false;
+            }
+
+            if (!primaryCrop) {
+                alert('Please select your primary crop');
+                isValid = false;
+            }
+
+            if (!agreeTerms) {
+                alert('Please agree to the Terms of Service and Privacy Policy');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Simulate signup process
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Creating Account...';
+                submitBtn.disabled = true;
+
+                setTimeout(() => {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                    closeModal('signupModal');
+                    openModal('successModal');
+                }, 2000);
+            }
+        });
+
+        // Google sign-in buttons (placeholder functionality)
+        document.querySelectorAll('.google-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                alert('Google Sign-In would be integrated here with actual Google OAuth');
+            });
+        });
+
+        // Initialize real-time validation
+        document.addEventListener('DOMContentLoaded', function() {
+            setupRealTimeValidation();
+            
+            // Add some nice animations on scroll
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('.header');
+                if (window.scrollY > 100) {
+                    header.style.background = 'rgba(255, 255, 255, 0.98)';
+                } else {
+                    header.style.background = 'rgba(255, 255, 255, 0.95)';
+                }
+            });
+        });
+
+        // Phone number formatting
+        document.getElementById('phoneNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 0) {
+                if (value.length <= 10) {
+                    value = value.replace(/(\d{5})(\d{5})/, '+91 $1 $2');
+                } else {
+                    value = value.substring(0, 10);
+                    value = value.replace(/(\d{5})(\d{5})/, '+91 $1 $2');
+                }
+            }
+            e.target.value = value;
+        });
+
+        // Escape key to close modals
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const activeModal = document.querySelector('.modal.active');
+                if (activeModal) {
+                    activeModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
